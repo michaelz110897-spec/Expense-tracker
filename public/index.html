@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Receipt Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="header-title">Receipt Tracker</h1>
+          <p class="header-sub">Snap &amp; save to Google Sheets</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Sheet Config -->
+      <div class="card" id="sheet-card">
+        <h2 class="card-title">
+          <span class="step-badge">1</span>
+          Google Sheet
+        </h2>
+        <label class="field-label" for="sheet-id">Spreadsheet ID</label>
+        <input
+          type="text"
+          id="sheet-id"
+          class="input"
+          placeholder="Paste your Google Sheet ID here"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <p class="field-hint">
+          Found in the URL:<br>
+          <code>docs.google.com/spreadsheets/d/<strong>SHEET_ID</strong>/edit</code>
+        </p>
+      </div>
+
+      <!-- Capture -->
+      <div class="card" id="capture-card">
+        <h2 class="card-title">
+          <span class="step-badge">2</span>
+          Capture Receipt
+        </h2>
+
+        <div class="preview-area" id="preview-area">
+          <div class="preview-placeholder" id="preview-placeholder">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span>No photo selected</span>
+          </div>
+          <img id="preview-img" class="preview-img hidden" alt="Receipt preview">
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="camera-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            Take Photo
+          </button>
+          <button class="btn btn-outline" id="upload-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 16 12 12 8 16"/>
+              <line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+            </svg>
+            Upload
+          </button>
+        </div>
+        <!-- hidden inputs -->
+        <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
+        <input type="file" id="upload-input" accept="image/*" class="hidden">
+      </div>
+
+      <!-- Analyze -->
+      <div class="card hidden" id="analyze-card">
+        <h2 class="card-title">
+          <span class="step-badge">3</span>
+          Extract Details
+        </h2>
+        <button class="btn btn-primary btn-full" id="analyze-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Analyze Receipt
+        </button>
+        <div class="loader hidden" id="analyze-loader">
+          <div class="spinner"></div>
+          <span>Reading receipt with AI…</span>
+        </div>
+      </div>
+
+      <!-- Results form -->
+      <div class="card hidden" id="results-card">
+        <h2 class="card-title">
+          <span class="step-badge">4</span>
+          Review &amp; Edit
+        </h2>
+        <p class="card-sub">AI-extracted details — edit anything before saving.</p>
+
+        <form id="receipt-form">
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="f-date">Date</label>
+              <input type="date" id="f-date" class="input" name="date">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="f-merchant">Merchant</label>
+              <input type="text" id="f-merchant" class="input" name="merchant" placeholder="Store name">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="f-category">Category</label>
+              <select id="f-category" class="input" name="category">
+                <option value="">Select…</option>
+                <option>Food &amp; Dining</option>
+                <option>Groceries</option>
+                <option>Transportation</option>
+                <option>Shopping</option>
+                <option>Entertainment</option>
+                <option>Healthcare</option>
+                <option>Utilities</option>
+                <option>Travel</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="f-payment">Payment</label>
+              <select id="f-payment" class="input" name="payment_method">
+                <option value="">Select…</option>
+                <option>Credit Card</option>
+                <option>Debit Card</option>
+                <option>Cash</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="f-total">Total</label>
+              <input type="number" id="f-total" class="input" name="total" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="f-currency">Currency</label>
+              <select id="f-currency" class="input" name="currency">
+                <option value="">—</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CAD">CAD</option>
+                <option value="AUD">AUD</option>
+                <option value="JPY">JPY</option>
+                <option value="CHF">CHF</option>
+                <option value="CNY">CNY</option>
+                <option value="INR">INR</option>
+                <option value="MXN">MXN</option>
+                <option value="BRL">BRL</option>
+                <option value="SGD">SGD</option>
+                <option value="NZD">NZD</option>
+                <option value="HKD">HKD</option>
+                <option value="SEK">SEK</option>
+                <option value="NOK">NOK</option>
+                <option value="DKK">DKK</option>
+                <option value="ZAR">ZAR</option>
+                <option value="AED">AED</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="f-tax">Tax</label>
+              <input type="number" id="f-tax" class="input" name="tax" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="f-tip">Tip</label>
+              <input type="number" id="f-tip" class="input" name="tip" step="0.01" placeholder="0.00">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="f-items">Items</label>
+            <textarea id="f-items" class="input textarea" name="items" rows="2" placeholder="e.g. Coffee, Sandwich, Water"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="f-notes">Notes</label>
+            <textarea id="f-notes" class="input textarea" name="notes" rows="2" placeholder="Receipt #, address, etc."></textarea>
+          </div>
+        </form>
+
+        <button class="btn btn-success btn-full" id="save-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Save to Google Sheets
+        </button>
+        <div class="loader hidden" id="save-loader">
+          <div class="spinner"></div>
+          <span>Uploading photo &amp; saving…</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

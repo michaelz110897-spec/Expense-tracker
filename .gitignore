@@ -1,0 +1,5 @@
+node_modules/
+.env
+google-service-account.json
+*.local
+.DS_Store

@@ -35,8 +35,9 @@ async function analyzeReceipt(imageBase64, mimeType) {
   const validMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
   const safeMime = validMimeTypes.includes(mimeType) ? mimeType : 'image/jpeg';
 
+  const model = process.env.CLAUDE_MODEL || 'claude-opus-4-7';
   const message = await anthropic.messages.create({
-    model: 'claude-opus-4-7',
+    model,
     max_tokens: 1024,
     messages: [{
       role: 'user',
@@ -68,9 +69,12 @@ Return ONLY the raw JSON object. No markdown fences, no explanation, no extra te
   });
 
   const text = message.content[0].text.trim();
-  // Strip markdown fences if Claude includes them despite instructions
   const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  return JSON.parse(cleaned);
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    throw new Error('Could not parse receipt details from the image. Try a clearer photo with better lighting.');
+  }
 }
 
 async function uploadToGoogleDrive(auth, imageBuffer, filename, mimeType) {

@@ -36,6 +36,10 @@
 
   function handleFile(file) {
     if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+      showToast('Image is too large (max 20 MB). Please use a smaller photo.', 'error');
+      return;
+    }
     currentFile = file;
 
     const reader = new FileReader();
